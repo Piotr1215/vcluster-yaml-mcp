@@ -8,11 +8,6 @@ export default defineConfig({
     // Other tests can run in parallel
     fileParallelism: false,
     pool: 'forks',
-    poolOptions: {
-      forks: {
-        singleFork: true
-      }
-    },
     exclude: [
       'node_modules/**',
       '.claude/**',
