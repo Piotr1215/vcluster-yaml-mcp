@@ -17,12 +17,14 @@ const mockHandleRequest = vi.fn(async (req, res) => {
 const mockConnect = vi.fn();
 
 vi.mock('@modelcontextprotocol/sdk/server/streamableHttp.js', () => ({
-  StreamableHTTPServerTransport: vi.fn().mockImplementation(() => ({
-    start: vi.fn(),
-    close: vi.fn(),
-    send: vi.fn(),
-    handleRequest: mockHandleRequest
-  }))
+  StreamableHTTPServerTransport: vi.fn().mockImplementation(function () {
+    return {
+      start: vi.fn(),
+      close: vi.fn(),
+      send: vi.fn(),
+      handleRequest: mockHandleRequest
+    };
+  })
 }));
 
 vi.mock('../../src/server.js', () => ({
