@@ -25,7 +25,7 @@ vi.mock('@modelcontextprotocol/sdk/server/streamableHttp.js', () => ({
   }))
 }));
 
-vi.mock('../src/server.js', () => ({
+vi.mock('../../src/server.js', () => ({
   createServer: vi.fn(() => ({
     connect: mockConnect
   }))
@@ -33,7 +33,7 @@ vi.mock('../src/server.js', () => ({
 
 // Import after mocks
 const { StreamableHTTPServerTransport } = await import('@modelcontextprotocol/sdk/server/streamableHttp.js');
-const { createServer } = await import('../src/server.js');
+const { createServer } = await import('../../src/server.js');
 
 describe('HTTP Server', () => {
   let app;
