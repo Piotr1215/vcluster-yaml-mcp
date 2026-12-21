@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/vcluster-yaml-mcp-server.svg)](https://www.npmjs.com/package/vcluster-yaml-mcp-server)
 [![codecov](https://codecov.io/gh/Piotr1215/vcluster-yaml-mcp/branch/main/graph/badge.svg)](https://codecov.io/gh/Piotr1215/vcluster-yaml-mcp)
-[![Node.js](https://img.shields.io/badge/node-20%20%7C%2022-brightgreen)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node-22%20%7C%2024-brightgreen)](https://nodejs.org/)
 [![Response Time](https://img.shields.io/badge/response-<100ms-brightgreen)](https://github.com/Piotr1215/vcluster-yaml-mcp-server#token-optimization)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Docker Pulls](https://img.shields.io/docker/pulls/piotrzan/vcluster-yaml-mcp-server.svg)](https://hub.docker.com/r/piotrzan/vcluster-yaml-mcp-server)
@@ -303,7 +303,7 @@ npm run start:http
 ## Technical Details
 
 - **SDK**: `@modelcontextprotocol/sdk` v1.25.2 using `McpServer` high-level API
-- **Node**: >=18
+- **Node**: >=22.15
 - **Transport**: Both stdio (local) and HTTP/SSE (remote)
 - **Dependencies**: `js-yaml` for parsing, `node-jq` for querying, `node-fetch` for GitHub API
 - **Tool Annotations**: All tools include `readOnlyHint`/`destructiveHint` for client optimization

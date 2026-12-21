@@ -4,19 +4,20 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../src/server.ts';
 
 /**
- * Helper to get tool list from McpServer
- * Converts Zod schemas to JSON schema for assertion compatibility
+ * Tool list as a client receives it
  */
-function getTools(server) {
-  return Object.entries(server._registeredTools).map(([name, tool]) => ({
-    name,
-    description: tool.description,
-    inputSchema: tool.inputSchema?._def ? zodToJsonSchema(tool.inputSchema) : tool.inputSchema
-  }));
+async function getTools(server) {
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+  const { tools } = await client.listTools();
+  await client.close();
+  return tools;
 }
 
 /**
@@ -39,38 +40,38 @@ describe('Stateless Version Approach', () => {
 
   describe('Tool Definitions', () => {
     it('should NOT have set-version tool', async () => {
-      const tools = getTools(server);
+      const tools = await getTools(server);
       const toolNames = tools.map(t => t.name);
       expect(toolNames).not.toContain('set-version');
     });
 
     it('should NOT have get-current-version tool', async () => {
-      const tools = getTools(server);
+      const tools = await getTools(server);
       const toolNames = tools.map(t => t.name);
       expect(toolNames).not.toContain('get-current-version');
     });
 
     it('should still have list-versions tool', async () => {
-      const tools = getTools(server);
+      const tools = await getTools(server);
       const toolNames = tools.map(t => t.name);
       expect(toolNames).toContain('list-versions');
     });
 
     it('smart-query should accept version parameter', async () => {
-      const tools = getTools(server);
+      const tools = await getTools(server);
       const smartQuery = tools.find(t => t.name === 'smart-query');
       expect(smartQuery.inputSchema.properties.version).toBeDefined();
       expect(smartQuery.inputSchema.properties.version.type).toBe('string');
     });
 
     it('validate-config should accept version parameter', async () => {
-      const tools = getTools(server);
+      const tools = await getTools(server);
       const validateConfig = tools.find(t => t.name === 'validate-config');
       expect(validateConfig.inputSchema.properties.version).toBeDefined();
     });
 
     it('create-vcluster-config should accept version parameter', async () => {
-      const tools = getTools(server);
+      const tools = await getTools(server);
       const createConfig = tools.find(t => t.name === 'create-vcluster-config');
       expect(createConfig.inputSchema.properties.version).toBeDefined();
     });
@@ -161,7 +162,7 @@ controlPlane:
 
     toolsWithVersion.forEach(toolName => {
       it(`${toolName} should have version parameter`, async () => {
-        const tools = getTools(server);
+        const tools = await getTools(server);
         const tool = tools.find(t => t.name === toolName);
         expect(tool).toBeDefined();
         expect(tool.inputSchema.properties.version).toBeDefined();
