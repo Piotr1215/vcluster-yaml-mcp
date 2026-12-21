@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Hijacked releases are usually pulled within days. Security updates skip
+    # this wait.
+    cooldown:
+      default-days: 3
+    # Majors are done by hand. A security fix that needs a major still gets a PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # These need Node 22; the image and "engines" are on Node 20.
+      - dependency-name: "@opentelemetry/sdk-node"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/exporter-trace-otlp-grpc"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/auto-instrumentations-node"
+        versions: [">=0.82.0"]
+    # One PR per kind: single bumps conflict in package-lock.json.
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      security-minor-and-patch:
+        applies-to: security-updates
+        update-types: [minor, patch]
