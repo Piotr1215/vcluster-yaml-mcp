@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.2] - 2026-12-21
+
+### Fixed
+- HTTP server: `GET /mcp` now returns 405 instead of opening a stream that never carries a message. A proxy cut that idle stream, and clients then reconnected and repeated their whole handshake, over and over (#81).
+
+### Updated
+- tar 7.5.11 -> 7.5.22
+
 ## [1.5.1] - 2026-07-23
 
 ### Fixed
