@@ -1,5 +1,5 @@
 # Build stage - compile TypeScript
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ COPY src/ ./src/
 RUN npm run build
 
 # Production stage - minimal runtime
-FROM node:20-alpine
+FROM node:24-alpine
 
 # Build arguments for version information
 ARG IMAGE_VERSION=unknown
