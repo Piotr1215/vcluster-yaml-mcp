@@ -184,13 +184,26 @@ const mcpHandler = async (req: Request, res: Response): Promise<void> => {
 // Middleware to pass through or require auth
 const authMiddleware = REQUIRE_AUTH ? requireApiKey : (_req: Request, _res: Response, next: NextFunction) => next();
 
-// Support both GET and POST for MCP endpoint
-app.get('/mcp', mcpLimiter, authMiddleware, mcpHandler);
 app.post('/mcp', mcpLimiter, authMiddleware, mcpHandler);
 
-app.listen(PORT, () => {
-  console.log(`vcluster-yaml-mcp-server HTTP running on port ${PORT}`);
-  console.log(`Health check: http://localhost:${PORT}/health`);
-  console.log(`MCP endpoint: http://localhost:${PORT}/mcp`);
+// A GET asks for a stream of server messages. This server is stateless, so it never has one to
+// send: the stream would sit idle until a proxy cuts it, and the client would then reconnect and
+// repeat its whole handshake, forever (#81). The MCP spec's answer for "no stream here" is 405.
+app.all('/mcp', mcpLimiter, (req: Request, res: Response) => {
+  mcpRequestCounter.inc({ method: req.method, status: 'not_allowed', mcp_method: 'none', tool_name: '' });
+  res.status(405).set('Allow', 'POST').json({
+    jsonrpc: '2.0',
+    error: { code: -32000, message: 'Method not allowed: this server is stateless, use POST' },
+    id: null
+  });
+});
+
+const listener = app.listen(PORT, () => {
+  // PORT=0 picks a free port, so report the one in use.
+  const address = listener.address();
+  const port = typeof address === 'object' && address ? address.port : PORT;
+  console.log(`vcluster-yaml-mcp-server HTTP running on port ${port}`);
+  console.log(`Health check: http://localhost:${port}/health`);
+  console.log(`MCP endpoint: http://localhost:${port}/mcp`);
   console.log(`Transport: Streamable HTTP (MCP 2025-03-26)`);
 });

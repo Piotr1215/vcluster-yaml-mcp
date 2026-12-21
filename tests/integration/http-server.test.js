@@ -86,7 +86,6 @@ describe('HTTP Server', () => {
       await transport.handleRequest(req, res, req.body);
     };
 
-    app.get('/mcp', mcpHandler);
     app.post('/mcp', mcpHandler);
   });
 
@@ -138,14 +137,6 @@ describe('HTTP Server', () => {
   });
 
   describe('MCP Endpoint', () => {
-    it('should respond to GET requests', async () => {
-      const response = await request(app)
-        .get('/mcp')
-        .set('Accept', 'application/json, text/event-stream');
-
-      expect(response.status).toBe(200);
-    });
-
     it('should respond to POST requests', async () => {
       const response = await request(app)
         .post('/mcp')
